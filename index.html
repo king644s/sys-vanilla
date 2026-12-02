@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SYSLight — Premium Architectural LED Lighting</title>
+    <meta
+      name="description"
+      content="SYSLight by Systems Creator — Premium architectural LED lighting. Immersive 3D showroom and catalog experience."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <!-- Apply the saved theme before first paint so there is no light/dark flash. -->
+    <script>
+      try {
+        var saved = localStorage.getItem('syflight-theme');
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/vendor/lenis.css" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+
+  <body>
+    <div id="app" class="min-h-screen bg-void text-cream flex flex-col">
+      <!-- Header: the four panels are rendered separately by js/components/navbar.js -->
+      <header
+        id="site-header"
+        class="sticky top-0 z-50 border-b border-border bg-void/85 backdrop-blur-xl backdrop-saturate-150"
+      >
+        <div id="nav-bar"></div>
+        <div id="nav-search"></div>
+        <div id="nav-mega"></div>
+        <div id="nav-drawer"></div>
+      </header>
+
+      <!-- Active page is rendered here by js/router.js -->
+      <main id="view-root" class="flex-grow"></main>
+
+      <footer class="border-t border-border bg-void-dark" id="site-footer"></footer>
+
+      <div id="scroll-top-root"></div>
+      <div id="whatsapp-root"></div>
+    </div>
+
+    <!-- Third-party libraries (vendored, no CDN): GSAP + Lenis expose globals -->
+    <script src="/vendor/gsap.min.js"></script>
+    <script src="/vendor/lenis.min.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

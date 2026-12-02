@@ -1,0 +1,17 @@
+{
+  "name": "syslight-vanilla",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SYSlight website \u2014 plain HTML, CSS and vanilla JavaScript. Static files only; deploy to cPanel/Apache. package.json is for optional build tooling and is not needed on the server.",
+  "scripts": {
+    "build:css": "node scripts/build-css.mjs --minify",
+    "sync:media": "node scripts/sync-media.mjs",
+    "generate:assets": "node scripts/generate-product-assets.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "postcss": "^8",
+    "tailwindcss": "^4"
+  }
+}
