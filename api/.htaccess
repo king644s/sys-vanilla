@@ -1,0 +1,23 @@
+# Never serve the config (it holds the Odoo API key) or the sample as files.
+<FilesMatch "^odoo-config(\.sample)?\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Don't let the SPA fallback or directory listings touch this folder.
+Options -Indexes
+
+# Always HTTPS (localhost excepted). A POST cannot be redirected safely, so the real fix is the
+# site-wide redirect in the README; the PHP also refuses plain-http requests on its own.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>

@@ -95,3 +95,59 @@ used). The browser never runs Tailwind — after changing classes, rebuild and r
   project either (`Antiglare/…`, `NanoLuminaDown/…`); they are never shown because the
   asset manifest takes priority.
 # sys-vanilla
+
+## Contact form → Odoo CRM
+
+The Contact page posts to `api/odoo-enquiry.php`, which creates a CRM lead in Odoo
+(JSON-2 API, Odoo 19+). The API key stays on the server and never reaches the browser.
+
+Setup on cPanel (one time):
+
+1. Upload the `api/` folder with the rest of the site (needs PHP 8.0+ with cURL — the cPanel default).
+2. In `api/`, copy `odoo-config.sample.php` to `odoo-config.php` and paste your Odoo API key.
+3. Keep `api/.htaccess` — it blocks web access to the config file.
+4. Submit a test enquiry on `/contact` and check **CRM** in Odoo.
+
+Errors are written to the PHP error log (cPanel → Errors / `error_log`). Page URLs are
+routed to `index.html` by the SPA fallback — make sure it only applies to requests that
+are not existing files (`RewriteCond %{REQUEST_FILENAME} !-f`) so `/api/*.php` is reached.
+
+### reCAPTCHA v3 (invisible)
+
+The contact form uses Google reCAPTCHA **v3**: no checkbox, visitors see nothing. On submit the
+browser gets a token from Google and sends it to `api/odoo-enquiry.php`, which verifies it with
+Google (`siteverify`) **before** anything reaches Odoo. Tokens that are expired, from another
+site, for another action, or score below `min_score` (default 0.5) are rejected. If the
+`recaptcha` block in `odoo-config.php` is incomplete the endpoint refuses all submissions.
+
+Setup:
+
+1. https://www.google.com/recaptcha/admin → create a site, type **reCAPTCHA v3**, add your live
+   domain (and `localhost` for local tests).
+2. Put the **site key** in `js/lib/site.js` and in `odoo-config.php` (`recaptcha.site_key`);
+   put the **secret key** only in `odoo-config.php` (`recaptcha.secret_key`).
+3. The `action` name (`contact_enquiry`) must match in both files.
+4. Real visitors blocked? Lower `min_score` (0.3). Too much spam? Raise it (0.7).
+   Rejections are logged as `[odoo-enquiry] recaptcha: ...` in the PHP error log.
+
+Google's badge is hidden (it would cover the WhatsApp button); the required notice with
+links to Google's Privacy Policy and Terms is shown under the form instead.
+
+### Encryption of form data
+
+* **In transit (browser → your server → Odoo / Google):** TLS (HTTPS). The PHP endpoint refuses
+  enquiries sent over plain `http://` (except on localhost) and sends an HSTS header over HTTPS.
+  Server → Odoo and server → Google calls are HTTPS only.
+* **Make the whole site HTTPS** — add this at the very top of the site's root `.htaccess`
+  (cPanel also has *Domains → Force HTTPS Redirect*), and enable AutoSSL / Let's Encrypt:
+
+  ```apache
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  ```
+  Behind Cloudflare use SSL mode **Full (strict)**, never *Flexible* (that leaves the last hop unencrypted).
+* **At rest:** the website stores nothing. Enquiries live only in Odoo (encrypted storage is Odoo's
+  responsibility). The only file written is a rate-limit counter keyed by a salted hash of the
+  visitor's IP; logs hold failure reasons, never name/email/phone/message.

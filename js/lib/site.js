@@ -50,3 +50,14 @@ export const SMART_NAV = [
         href: ROUTES.homeAutomation,
     },
 ];
+
+/**
+ * Google reCAPTCHA v3 (invisible, score based) used on the contact form.
+ * The SITE key is public by design. The SECRET key lives only in api/odoo-config.php.
+ * `action` must be identical to recaptcha.action in api/odoo-config.php.
+ * Register the site's domains (incl. localhost for testing) in the reCAPTCHA admin console.
+ */
+export const RECAPTCHA = {
+    siteKey: '6LecVj4uAAAAANgq4ordw_Gfw75UUm_wd46K4h8_',
+    action: 'contact_enquiry',
+};
